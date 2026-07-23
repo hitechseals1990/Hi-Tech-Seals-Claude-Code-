@@ -1,0 +1,559 @@
+<title>O-Ring Design Guide — Hi-Tech Seals</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<style>
+  :root {
+    --navy: #0b2036;
+    --teal: #1c8aa3;
+    --teal-deep: #0f5b6e;
+    --teal-tint: #e4f1f4;
+    --ink: #16232e;
+    --ink-soft: #5b6770;
+    --paper: #ffffff;
+    --paper-raised: #f5f8f9;
+    --line: #dbe3e6;
+    --line-soft: #edf1f2;
+
+    --mono: ui-monospace, "SF Mono", "JetBrains Mono", "Cascadia Code", Consolas, monospace;
+    --sans: "Avenir Next", "Segoe UI Semibold", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --navy: #0a1420;
+      --teal: #4db8d1;
+      --teal-deep: #2c8fa8;
+      --teal-tint: #10262c;
+      --ink: #eaf0f3;
+      --ink-soft: #9fb0b8;
+      --paper: #0a1118;
+      --paper-raised: #101a23;
+      --line: #253039;
+      --line-soft: #1a232b;
+    }
+  }
+  :root[data-theme="dark"] {
+    --navy: #0a1420;
+    --teal: #4db8d1;
+    --teal-deep: #2c8fa8;
+    --teal-tint: #10262c;
+    --ink: #eaf0f3;
+    --ink-soft: #9fb0b8;
+    --paper: #0a1118;
+    --paper-raised: #101a23;
+    --line: #253039;
+    --line-soft: #1a232b;
+  }
+  :root[data-theme="light"] {
+    --navy: #0b2036;
+    --teal: #1c8aa3;
+    --teal-deep: #0f5b6e;
+    --teal-tint: #e4f1f4;
+    --ink: #16232e;
+    --ink-soft: #5b6770;
+    --paper: #ffffff;
+    --paper-raised: #f5f8f9;
+    --line: #dbe3e6;
+    --line-soft: #edf1f2;
+  }
+
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  @media (prefers-reduced-motion: no-preference) {
+    html { scroll-behavior: smooth; }
+  }
+
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--sans);
+  }
+
+  a { color: var(--teal-deep); }
+  :root[data-theme="dark"] a, @media (prefers-color-scheme: dark) { }
+  a:focus-visible, button:focus-visible {
+    outline: 2px solid var(--teal);
+    outline-offset: 2px;
+  }
+
+  .proto-flag {
+    background: var(--navy);
+    color: #cfe3ea;
+    font-family: var(--mono);
+    font-size: .72rem;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    text-align: center;
+    padding: .45rem 1rem;
+  }
+
+  header.masthead {
+    background: linear-gradient(135deg, var(--navy) 0%, var(--teal-deep) 130%);
+    color: #fff;
+    padding: clamp(1.75rem, 5vw, 2.75rem) clamp(1.25rem, 5vw, 3rem);
+  }
+
+  .eyebrow {
+    margin: 0 0 .5rem;
+    font-family: var(--mono);
+    font-size: .74rem;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: #a9d3dd;
+    font-weight: 600;
+  }
+
+  header.masthead h1 {
+    margin: 0 0 .65rem;
+    font-size: clamp(1.6rem, 5vw, 2.4rem);
+    font-weight: 800;
+    letter-spacing: -.01em;
+    text-wrap: balance;
+  }
+
+  header.masthead p {
+    margin: 0;
+    max-width: 62ch;
+    color: #d9ecf1;
+    font-size: clamp(.94rem, 2.2vw, 1.02rem);
+    line-height: 1.55;
+  }
+
+  .layout {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: clamp(1.5rem, 4vw, 2.75rem) clamp(1.25rem, 5vw, 3rem) 4rem;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 250px;
+    gap: clamp(2rem, 5vw, 3.5rem);
+    align-items: start;
+  }
+
+  /* --- Sticky sidebar TOC --- */
+  .toc {
+    position: sticky;
+    top: 1.5rem;
+    grid-column: 2;
+    grid-row: 1;
+    align-self: start;
+    border-left: 2px solid var(--line);
+    padding-left: 1.1rem;
+  }
+
+  .toc h2 {
+    margin: 0 0 .75rem;
+    font-family: var(--mono);
+    font-size: .7rem;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    font-weight: 600;
+  }
+
+  .toc ol {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: .55rem;
+  }
+
+  .toc a {
+    display: block;
+    position: relative;
+    text-decoration: none;
+    color: var(--ink-soft);
+    font-size: .88rem;
+    line-height: 1.3;
+    padding: .1rem 0 .1rem .9rem;
+    border-left: 2px solid transparent;
+    margin-left: -1.1rem;
+    padding-left: calc(.9rem + 0px);
+    transition: color .15s ease, border-color .15s ease;
+  }
+
+  .toc li { position: relative; }
+
+  .toc a::before {
+    content: "";
+    position: absolute;
+    left: -1.12rem;
+    top: .15rem;
+    bottom: .15rem;
+    width: 2px;
+    background: transparent;
+    transition: background .15s ease;
+  }
+
+  .toc a:hover { color: var(--ink); }
+
+  .toc a.active {
+    color: var(--teal-deep);
+    font-weight: 700;
+  }
+
+  .toc a.active::before { background: var(--teal); }
+
+  article { grid-column: 1; grid-row: 1; min-width: 0; }
+
+  section {
+    padding-top: clamp(1.75rem, 4vw, 2.5rem);
+    margin-top: clamp(1.75rem, 4vw, 2.5rem);
+    border-top: 1px solid var(--line-soft);
+    scroll-margin-top: 1.25rem;
+  }
+
+  section:first-of-type {
+    padding-top: 0;
+    margin-top: 0;
+    border-top: none;
+  }
+
+  section h2 {
+    margin: 0 0 .85rem;
+    font-size: clamp(1.2rem, 3vw, 1.5rem);
+    font-weight: 800;
+    letter-spacing: -.005em;
+    color: var(--navy);
+  }
+  :root[data-theme="dark"] section h2 { color: var(--ink); }
+  @media (prefers-color-scheme: dark) { section h2 { color: var(--ink); } }
+
+  section > p {
+    margin: 0 0 1rem;
+    max-width: 68ch;
+    color: var(--ink-soft);
+    line-height: 1.6;
+    font-size: .96rem;
+  }
+
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+    margin-top: 1.25rem;
+  }
+  @media (max-width: 620px) {
+    .two-col { grid-template-columns: 1fr; }
+  }
+
+  .card {
+    background: var(--paper-raised);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 1.1rem 1.25rem;
+  }
+
+  .card h3 {
+    margin: 0 0 .7rem;
+    font-size: .92rem;
+    font-weight: 700;
+    color: var(--navy);
+  }
+  :root[data-theme="dark"] .card h3 { color: var(--ink); }
+  @media (prefers-color-scheme: dark) { .card h3 { color: var(--ink); } }
+
+  .card ul {
+    margin: 0;
+    padding-left: 1.1rem;
+    color: var(--ink-soft);
+    font-size: .88rem;
+    line-height: 1.55;
+  }
+  .card ul li { margin-bottom: .4rem; }
+  .card ul li:last-child { margin-bottom: 0; }
+
+  /* --- schematic diagrams --- */
+  .diagrams {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.25rem;
+    margin: 1.5rem 0;
+  }
+  @media (max-width: 700px) {
+    .diagrams { grid-template-columns: 1fr; }
+  }
+
+  .diagram {
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: var(--paper-raised);
+    padding: 1rem;
+    text-align: center;
+  }
+
+  .diagram svg { width: 100%; height: auto; max-width: 150px; }
+
+  .diagram figcaption {
+    margin-top: .6rem;
+    font-family: var(--mono);
+    font-size: .72rem;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+
+  .ring-fill { fill: var(--teal-tint); stroke: var(--teal-deep); stroke-width: 2; }
+  .metal-fill { fill: none; stroke: var(--ink-soft); stroke-width: 2; }
+
+  /* --- table --- */
+  .table-wrap {
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    overflow: hidden;
+    margin-top: 1.25rem;
+  }
+  .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+
+  table {
+    width: 100%;
+    min-width: 560px;
+    border-collapse: collapse;
+    font-size: .88rem;
+  }
+
+  thead th {
+    background: var(--navy);
+    color: #fff;
+    text-align: right;
+    font-family: var(--mono);
+    font-size: .68rem;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    font-weight: 600;
+    padding: .6rem .8rem;
+    white-space: nowrap;
+  }
+  thead th:first-child { text-align: left; }
+
+  tbody td {
+    padding: .55rem .8rem;
+    border-top: 1px solid var(--line-soft);
+    text-align: right;
+    font-family: var(--mono);
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+  }
+  tbody td:first-child {
+    text-align: left;
+    font-weight: 700;
+    color: var(--navy);
+  }
+  :root[data-theme="dark"] tbody td:first-child { color: var(--ink); }
+  @media (prefers-color-scheme: dark) { tbody td:first-child { color: var(--ink); } }
+
+  tbody tr:nth-child(even) { background: var(--paper-raised); }
+
+  .table-note {
+    padding: .7rem .9rem;
+    font-size: .78rem;
+    color: var(--ink-soft);
+    background: var(--paper-raised);
+    border-top: 1px solid var(--line-soft);
+  }
+
+  /* --- mobile: sidebar becomes a horizontal jump bar --- */
+  @media (max-width: 900px) {
+    .layout {
+      grid-template-columns: 1fr;
+      padding-top: 0;
+    }
+    .toc {
+      position: sticky;
+      top: 0;
+      grid-column: 1;
+      grid-row: 1;
+      border-left: none;
+      padding: .75rem clamp(1.25rem, 5vw, 3rem);
+      margin: 0 calc(-1 * clamp(1.25rem, 5vw, 3rem)) 1.5rem;
+      background: var(--paper);
+      border-bottom: 1px solid var(--line);
+      z-index: 5;
+    }
+    .toc h2 { display: none; }
+    .toc ol {
+      flex-direction: row;
+      overflow-x: auto;
+      gap: 1.25rem;
+      padding-bottom: .1rem;
+    }
+    .toc li { flex: none; }
+    .toc a {
+      margin-left: 0;
+      padding-left: 0;
+      padding-bottom: .5rem;
+      white-space: nowrap;
+      border-left: none;
+      border-bottom: 2px solid transparent;
+    }
+    .toc a::before { display: none; }
+    .toc a.active { border-bottom-color: var(--teal); }
+    article { grid-column: 1; grid-row: 2; }
+  }
+</style>
+
+<p class="proto-flag">Prototype — sticky table-of-contents pattern, for internal review</p>
+
+<header class="masthead">
+  <p class="eyebrow">Resources · Engineering Reference</p>
+  <h1>O-Ring Design Guide</h1>
+  <p>Cross-section selection, gland types, stretch/interference limits, and compression basics for specifying O-ring seals.</p>
+</header>
+
+<div class="layout">
+
+  <nav class="toc" aria-label="Table of contents">
+    <h2>On this page</h2>
+    <ol>
+      <li><a href="#cross-section" data-toc>O-Ring Cross-Section</a></li>
+      <li><a href="#gland-types" data-toc>O-Ring Gland Types</a></li>
+      <li><a href="#interference" data-toc>I.D. Stretch &amp; O.D. Interference</a></li>
+      <li><a href="#reduction" data-toc>Reduction in Cross-Section</a></li>
+      <li><a href="#compression" data-toc>Compression</a></li>
+    </ol>
+  </nav>
+
+  <article>
+
+    <section id="cross-section">
+      <h2>O-Ring Cross-Section</h2>
+      <p>The I.D. and O.D. of an O-ring gland is primarily influenced by the diameter of the mating surface of the rod or piston and bore. Although the cross-section of the O-ring may seem arbitrary, there are some distinct advantages to either a larger or smaller cross-section O-ring.</p>
+
+      <div class="two-col">
+        <div class="card">
+          <h3>Smaller Cross-Section Advantages</h3>
+          <ul>
+            <li>More compact</li>
+            <li>Lighter weight</li>
+            <li>Less expensive, especially for higher-cost elastomers like fluorocarbon (FKM) or fluorosilicone (FVMQ, FMQ)</li>
+            <li>Less machining required for machined grooves since grooves are smaller</li>
+            <li>Increased resistance to explosive decompression</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Larger Cross-Section Advantages</h3>
+          <ul>
+            <li>Less prone to compression set</li>
+            <li>Less volume swell in liquid on a percentage basis</li>
+            <li>Allows for larger tolerance while still maintaining acceptable compression squeeze and compression ratio over full stack-up range</li>
+            <li>Less prone to leakage due to contamination: dirt, lint, scratches, etc.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="gland-types">
+      <h2>O-Ring Gland Types</h2>
+      <p>O-rings are primarily used to prevent the loss of a fluid or gas. However, O-rings can also be used as dust seals, drive belts, or on rotating shafts. Most O-ring seals can be classified into one of the three arrangements or configurations below.</p>
+
+      <div class="diagrams">
+        <figure class="diagram">
+          <svg viewBox="0 0 120 100" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Piston configuration schematic">
+            <rect x="14" y="14" width="92" height="72" class="metal-fill" rx="4"></rect>
+            <rect x="34" y="14" width="52" height="72" class="metal-fill"></rect>
+            <circle cx="60" cy="50" r="9" class="ring-fill"></circle>
+          </svg>
+          <figcaption>Piston Configuration</figcaption>
+        </figure>
+        <figure class="diagram">
+          <svg viewBox="0 0 120 100" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Rod configuration schematic">
+            <rect x="46" y="6" width="28" height="88" class="metal-fill"></rect>
+            <ellipse cx="60" cy="50" rx="18" ry="9" class="ring-fill"></ellipse>
+          </svg>
+          <figcaption>Rod Configuration</figcaption>
+        </figure>
+        <figure class="diagram">
+          <svg viewBox="0 0 120 100" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Face type configuration schematic">
+            <rect x="10" y="14" width="44" height="72" class="metal-fill"></rect>
+            <rect x="66" y="14" width="44" height="72" class="metal-fill"></rect>
+            <circle cx="60" cy="50" r="9" class="ring-fill"></circle>
+          </svg>
+          <figcaption>Face Type Configuration</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section id="interference">
+      <h2>I.D. Stretch &amp; O.D. Interference</h2>
+      <div class="two-col">
+        <div class="card">
+          <h3>For hydraulic and pneumatic piston sealing applications</h3>
+          <ul>
+            <li>The O-ring's I.D. should be stretched between 2% and 5% for dynamic applications, and 2% and 8% for static applications.</li>
+            <li>For O-rings with an I.D. smaller than 20&nbsp;mm, this is not always possible, and it is necessary to minimize this range and have a less stringent requirement for the minimum I.D. stretch.</li>
+            <li>In dynamic applications, it is important to keep the maximum stretch to 5% or less to avoid detrimental effects on sealing performance.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>For hydraulic and pneumatic rod sealing applications</h3>
+          <ul>
+            <li>The O-ring's O.D. should be equal to or larger than the rod gland diameter to give interference on the O-ring O.D.</li>
+            <li>The O-ring O.D. should not exceed 3% of the rod gland diameter for O-rings with an I.D. greater than 250&nbsp;mm, or 5% for O-rings with an I.D. smaller than 250&nbsp;mm.</li>
+            <li>For O-rings with an I.D. smaller than 20&nbsp;mm, this is not always possible given tolerance stacks, which can result in a greater O-ring O.D. interference.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="reduction">
+      <h2>Reduction in Cross-Section</h2>
+      <p>If the I.D. of the O-ring is stretched, the cross-section of the O-ring will decrease. The following table gives the O-ring cross-sections that result from various percentages of I.D. stretch.</p>
+
+      <div class="table-wrap">
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>O-Ring Series</th>
+                <th>O-Ring C/S (in)</th>
+                <th>O-Ring C/S (mm)</th>
+                <th>2% Stretch</th>
+                <th>3% Stretch</th>
+                <th>4% Stretch</th>
+                <th>5% Stretch</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>006</td><td>0.070</td><td>1.78</td><td>0.069 / 1.74</td><td>0.068 / 1.73</td><td>0.068 / 1.72</td><td>0.068 / 1.69</td></tr>
+              <tr><td>100</td><td>0.103</td><td>2.62</td><td>0.102 / 2.59</td><td>0.101 / 2.57</td><td>0.100 / 2.54</td><td>0.100 / 2.49</td></tr>
+              <tr><td>200</td><td>0.139</td><td>3.53</td><td>0.138 / 3.49</td><td>0.137 / 3.46</td><td>0.136 / 3.43</td><td>0.134 / 3.35</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="table-note">Reference values shown for series 006–200 only, reproduced from the source guide's visible rows — remaining series should be pulled from the certified spec sheet before publishing, not read off a screenshot.</p>
+      </div>
+    </section>
+
+    <section id="compression">
+      <h2>Compression</h2>
+      <p>Compression squeeze is the difference between the original O-ring cross-section and the final O-ring cross-section once installed.</p>
+      <p class="table-note" style="border:1px solid var(--line); border-radius:6px;">Source content for this section was cut off in the reference screenshot below the fold — placeholder for the remaining copy once the full page text is available.</p>
+    </section>
+
+  </article>
+</div>
+
+<script>
+(function () {
+  var links = Array.prototype.slice.call(document.querySelectorAll("[data-toc]"));
+  var sections = links.map(function (a) {
+    return document.getElementById(a.getAttribute("href").slice(1));
+  });
+
+  if (!("IntersectionObserver" in window)) return;
+
+  var observer = new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) {
+      var idx = sections.indexOf(entry.target);
+      if (idx === -1) return;
+      if (entry.isIntersecting) {
+        links.forEach(function (a) { a.classList.remove("active"); });
+        links[idx].classList.add("active");
+      }
+    });
+  }, { rootMargin: "-15% 0px -70% 0px", threshold: 0 });
+
+  sections.forEach(function (s) { if (s) observer.observe(s); });
+})();
+</script>
